@@ -13,7 +13,7 @@ internal data class ArchivePlaybackSource(val videoUri: Uri, val subtitles: List
 
 internal object ArchivePlaybackRepository {
     suspend fun resolve(identifier: String): ArchivePlaybackSource = withContext(Dispatchers.IO) {
-        val connection = (URL("https://archive.org/metadata/\${URLEncoder.encode(identifier, "UTF-8")}")
+        val connection = (URL("https://archive.org/metadata/${URLEncoder.encode(identifier, Charsets.UTF_8.name())}")
             .openConnection() as HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 20000
@@ -46,7 +46,7 @@ internal object ArchivePlaybackRepository {
                     val language = Regex("(?:^|[._-])([a-z]{2,3})(?:[._-]|$)", RegexOption.IGNORE_CASE)
                         .find(name)?.groupValues?.getOrNull(1) ?: "und"
                     subtitles += ArchiveSubtitle(
-                        Uri.parse("https://archive.org/download/$identifier/\${Uri.encode(name)}"),
+                        Uri.parse("https://archive.org/download/$identifier/${Uri.encode(name)}"),
                         subtitleMime,
                         language
                     )
@@ -70,7 +70,7 @@ internal object ArchivePlaybackRepository {
             val best = videos.sortedWith(compareByDescending<Candidate> { it.score }.thenByDescending { it.size })
                 .firstOrNull() ?: error("Не найден поддерживаемый видеофайл")
             ArchivePlaybackSource(
-                Uri.parse("https://archive.org/download/$identifier/\${Uri.encode(best.name)}"),
+                Uri.parse("https://archive.org/download/$identifier/${Uri.encode(best.name)}"),
                 subtitles.distinctBy { it.uri.toString() }
             )
         } finally {
