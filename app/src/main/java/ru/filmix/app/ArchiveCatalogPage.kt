@@ -31,7 +31,9 @@ private data class ArchiveFilm(val identifier: String, val title: String, val ye
 private object InternetArchiveCatalog {
     suspend fun search(term: String): List<ArchiveFilm> = withContext(Dispatchers.IO) {
         val safeTerm = term.trim().take(80).replace("\"", "").replace(":", " ")
-        val query = if (safeTerm.isBlank()) "mediatype:movies" else "mediatype:movies AND title:\"$safeTerm\""
+        val licenseFilter = "(licenseurl:http*publicdomain* OR licenseurl:http*by/3.0* OR licenseurl:http*by/4.0* OR licenseurl:http*by-sa/3.0* OR licenseurl:http*by-sa/4.0*)"
+        val query = if (safeTerm.isBlank()) "mediatype:movies AND $licenseFilter"
+            else "mediatype:movies AND $licenseFilter AND title:\"$safeTerm\""
         val fields = listOf("identifier", "title", "year", "licenseurl")
             .joinToString("&") { "fl[]=" + URLEncoder.encode(it, "UTF-8") }
         val url = URL("https://archive.org/advancedsearch.php?q=" + URLEncoder.encode(query, "UTF-8") +
@@ -50,8 +52,10 @@ private object InternetArchiveCatalog {
                     val item = docs.optJSONObject(i) ?: continue
                     val license = item.optString("licenseurl", "").lowercase()
                     val allowed = license.contains("creativecommons.org/publicdomain") ||
-                        license.contains("creativecommons.org/licenses/by/") ||
-                        license.contains("creativecommons.org/licenses/by-sa/")
+                        license.contains("creativecommons.org/licenses/by/3.0") ||
+                        license.contains("creativecommons.org/licenses/by/4.0") ||
+                        license.contains("creativecommons.org/licenses/by-sa/3.0") ||
+                        license.contains("creativecommons.org/licenses/by-sa/4.0")
                     if (!allowed) continue
                     val id = item.optString("identifier", "")
                     val title = item.optString("title", "").trim()
