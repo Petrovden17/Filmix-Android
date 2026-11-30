@@ -1,6 +1,7 @@
 package ru.filmix.app
 
 import android.os.Bundle
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -17,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -55,11 +57,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun FilmixRoot() {
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("film_house_preferences", Context.MODE_PRIVATE) }
     var tab by remember { mutableStateOf("Главная") }
     var selected by remember { mutableStateOf<Movie?>(null) }
     var archiveSelection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var query by remember { mutableStateOf("") }
-    var favorites by remember { mutableStateOf(setOf<String>()) }
+    var favorites by remember {
+        mutableStateOf(preferences.getStringSet("favorites", emptySet())?.toSet() ?: emptySet())
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = CardBg)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
@@ -71,7 +77,11 @@ private fun FilmixRoot() {
                 )
                 selected != null -> MovieDetails(selected!!, selected!!.title in favorites,
                     onBack = { selected = null },
-                    onFavorite = { favorites = if (selected!!.title in favorites) favorites - selected!!.title else favorites + selected!!.title },
+                    onFavorite = {
+                        val updated = if (selected!!.title in favorites) favorites - selected!!.title else favorites + selected!!.title
+                        favorites = updated
+                        preferences.edit().putStringSet("favorites", updated).apply()
+                    },
                     onPlay = { tab = "Каталог"; selected = null })
                 tab == "Плеер" -> PlayerPage { tab = "Главная" }
                 else -> Column(Modifier.fillMaxSize()) {
