@@ -234,8 +234,8 @@ private fun BottomBar(current: String, onSelect: (String) -> Unit) {
         NavItem("Главная", Icons.Default.Home, current == "Главная") { onSelect("Главная") }
         NavItem("Каталог", Icons.Default.GridView, current == "Каталог") { onSelect("Каталог") }
         Box(Modifier.size(49.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFE4C17A), Color(0xFF98713B))))
-            .clickable { onSelect("Плеер") }, contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.PlayArrow, contentDescription = "Плеер", tint = Color.White, modifier = Modifier.size(29.dp))
+            .clickable { onSelect("Каталог") }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.PlayArrow, contentDescription = "Открыть каталог", tint = Color.White, modifier = Modifier.size(29.dp))
         }
         NavItem("Загрузки", Icons.Default.Download, current == "Загрузки") { onSelect("Загрузки") }
         NavItem("Избранное", Icons.Default.FavoriteBorder, current == "Избранное") { onSelect("Избранное") }
