@@ -33,6 +33,7 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val activity = context as? Activity
+    val playbackPreferences = remember(context) { context.getSharedPreferences("film_house_playback", Activity.MODE_PRIVATE) }
     var source by remember(identifier) { mutableStateOf<ArchivePlaybackSource?>(null) }
     var loading by remember(identifier) { mutableStateOf(true) }
     var error by remember(identifier) { mutableStateOf<String?>(null) }
@@ -69,23 +70,26 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
                     .setSubtitleConfigurations(subtitles)
                     .build()
                 setMediaItem(item)
+                val savedPosition = playbackPreferences.getLong("position_$identifier", 0L)
+                if (savedPosition > 0L) seekTo(savedPosition)
                 prepare()
                 playWhenReady = true
             }
         }
     }
 
-    DisposableEffect(player) {
-        onDispose { player?.release() }
+    DisposableEffect(player, identifier) {
+        onDispose {
+            player?.let {
+                playbackPreferences.edit().putLong("position_$identifier", it.currentPosition).apply()
+                it.release()
+            }
+        }
     }
 
     DisposableEffect(lifecycleOwner, player) {
         val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> player?.pause()
-                Lifecycle.Event.ON_RESUME -> if (player != null && !player.isPlaying) player.play()
-                else -> Unit
-            }
+            if (event == Lifecycle.Event.ON_PAUSE) player?.pause()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
