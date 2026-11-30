@@ -248,25 +248,7 @@ private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.Ima
 
 @Composable
 private fun CatalogPage(query: String, onQuery: (String) -> Unit, onMovie: (Movie) -> Unit) {
-    val filtered = movies.filter { it.title.contains(query, true) || it.genre.contains(query, true) }
-    Column(Modifier.fillMaxSize()) {
-        Text("Каталог", color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
-        OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("Название фильма или жанр…", color = TextSub) }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Accent, unfocusedBorderColor = CardBg))
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(filtered) { movie ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(CardBg).clickable { onMovie(movie) }.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(58.dp).clip(RoundedCornerShape(11.dp)).background(Brush.verticalGradient(movie.colors)), contentAlignment = Alignment.Center) { Text(movie.symbol, fontSize = 27.sp) }
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(movie.title, color = TextMain, fontWeight = FontWeight.Bold)
-                        Text(movie.year + " · " + movie.genre + " · ★ " + movie.rating, color = TextSub, fontSize = 11.sp)
-                    }
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSub)
-                }
-            }
-        }
-    }
+    ArchiveCatalogPage(query, onQuery)
 }
 
 @Composable
