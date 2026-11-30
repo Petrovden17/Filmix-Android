@@ -20,6 +20,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Keep the same debug signing certificate between CI builds so updates can install over prior APKs.
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: film-house-debug-signing-v1
       - name: Build debug APK
         uses: gradle/gradle-build-action@v3
         with:
