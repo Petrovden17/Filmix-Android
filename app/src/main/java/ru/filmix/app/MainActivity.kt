@@ -72,7 +72,7 @@ private fun FilmixRoot() {
                 selected != null -> MovieDetails(selected!!, selected!!.title in favorites,
                     onBack = { selected = null },
                     onFavorite = { favorites = if (selected!!.title in favorites) favorites - selected!!.title else favorites + selected!!.title },
-                    onPlay = { tab = "Плеер"; selected = null })
+                    onPlay = { tab = "Каталог"; selected = null })
                 tab == "Плеер" -> PlayerPage { tab = "Главная" }
                 else -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f)) {
