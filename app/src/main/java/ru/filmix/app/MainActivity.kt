@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF080810)
+internal val Bg = Color(0xFF080810)
 internal val CardBg = Color(0xFF151522)
 internal val Accent = Color(0xFFD7B66D)
 internal val TextMain = Color(0xFFF7F4FC)
