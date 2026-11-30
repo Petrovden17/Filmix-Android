@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val Bg = Color(0xFF080810)
-private val CardBg = Color(0xFF151522)
-private val Accent = Color(0xFFD7B66D)
-private val TextMain = Color(0xFFF7F4FC)
-private val TextSub = Color(0xFFA6A1B3)
+internal val CardBg = Color(0xFF151522)
+internal val Accent = Color(0xFFD7B66D)
+internal val TextMain = Color(0xFFF7F4FC)
+internal val TextSub = Color(0xFFA6A1B3)
 
 private data class Movie(val title: String, val year: String, val genre: String, val rating: String, val symbol: String, val colors: List<Color>, val info: String)
 
