@@ -46,10 +46,6 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
                     webChromeClient = WebChromeClient()
                     loadUrl("https://archive.org/embed/$identifier")
                 }
-            },
-            update = { view ->
-                val expected = "https://archive.org/embed/$identifier"
-                if (view.url != expected) view.loadUrl(expected)
             }
         )
         Text(
