@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -16,94 +17,73 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF09090F)
-private val Panel = Color(0xFF191923)
-private val Purple = Color(0xFF873BFF)
-private val Muted = Color(0xFF9B9BAA)
-private val White = Color(0xFFF7F5FA)
+private val Bg = Color(0xFF080810)
+private val CardBg = Color(0xFF151522)
+private val Accent = Color(0xFF9B5CFF)
+private val TextMain = Color(0xFFF7F4FC)
+private val TextSub = Color(0xFFA6A1B3)
 
-private data class Film(
-    val title: String, val year: String, val genre: String,
-    val emoji: String, val description: String
-)
+private data class Movie(val title: String, val year: String, val genre: String, val rating: String, val symbol: String, val colors: List<Color>, val info: String)
 
-private val films = listOf(
-    Film("Интерстеллар", "2014", "Фантастика", "🚀", "Путешествие за пределы Земли в поисках нового дома для человечества."),
-    Film("Дюна: Часть вторая", "2024", "Фантастика", "🏜️", "Продолжение истории Пола Атрейдеса на загадочной пустынной планете."),
-    Film("Оппенгеймер", "2023", "Драма", "🔥", "История учёного и создания нового оружия."),
-    Film("Барби", "2023", "Комедия", "🎀", "Необычное приключение в ярком мире."),
-    Film("Начало", "2010", "Триллер", "🌀", "Команда специалистов проникает в мир сновидений."),
-    Film("Гравитация", "2013", "Триллер", "🌌", "Борьба за выживание на орбите.")
+private val movies = listOf(
+    Movie("Интерстеллар", "2014", "Фантастика", "8.7", "🚀", listOf(Color(0xFF28547A), Color(0xFF101322)), "Путешествие за пределы Земли в поисках нового дома для человечества."),
+    Movie("Дюна: Часть вторая", "2024", "Фантастика", "8.5", "🏜️", listOf(Color(0xFFB36A37), Color(0xFF261A25)), "Пол Атрейдес объединяется с фременами и идёт навстречу судьбе."),
+    Movie("Оппенгеймер", "2023", "Драма", "8.3", "🔥", listOf(Color(0xFF9A4B27), Color(0xFF21131A)), "История учёного, чьё открытие изменило мир."),
+    Movie("Начало", "2010", "Триллер", "8.8", "🌀", listOf(Color(0xFF3C5876), Color(0xFF121727)), "Команда специалистов проникает в мир сновидений."),
+    Movie("Аватар: Путь воды", "2022", "Фантастика", "7.8", "🌊", listOf(Color(0xFF147FA4), Color(0xFF10213B)), "Новое приключение на далёкой планете Пандора."),
+    Movie("Джокер", "2019", "Драма", "8.4", "🎭", listOf(Color(0xFF8A5120), Color(0xFF201222)), "История человека, оказавшегося на границе общества."),
+    Movie("Гарри Поттер", "2001", "Фэнтези", "8.0", "🪄", listOf(Color(0xFF174E70), Color(0xFF111A32)), "Юный волшебник открывает для себя мир магии."),
+    Movie("Тёмный рыцарь", "2008", "Боевик", "9.0", "🦇", listOf(Color(0xFF39475C), Color(0xFF10131B)), "Готэм сталкивается с угрозой, меняющей город навсегда.")
 )
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { FilmixApp() }
+        window.statusBarColor = android.graphics.Color.rgb(8, 8, 16)
+        window.navigationBarColor = android.graphics.Color.rgb(8, 8, 16)
+        setContent { FilmixRoot() }
     }
 }
 
 @Composable
-private fun FilmixApp() {
+private fun FilmixRoot() {
     var tab by remember { mutableStateOf("Главная") }
-    var selected by remember { mutableStateOf<Film?>(null) }
+    var selected by remember { mutableStateOf<Movie?>(null) }
     var query by remember { mutableStateOf("") }
     var favorites by remember { mutableStateOf(setOf<String>()) }
 
-    MaterialTheme(colorScheme = darkColorScheme(
-        background = Bg, surface = Panel, primary = Purple,
-        onBackground = White, onSurface = White
-    )) {
+    MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = CardBg)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
             when {
-                selected != null -> FilmDetails(
-                    film = selected!!,
-                    favorite = selected!!.title in favorites,
-                    onFavorite = {
-                        favorites = if (selected!!.title in favorites) favorites - selected!!.title
-                        else favorites + selected!!.title
-                    },
+                selected != null -> MovieDetails(selected!!, selected!!.title in favorites,
                     onBack = { selected = null },
-                    onPlay = { tab = "Плеер"; selected = null }
-                )
-                tab == "Плеер" -> PlayerScreen { tab = "Главная" }
+                    onFavorite = { favorites = if (selected!!.title in favorites) favorites - selected!!.title else favorites + selected!!.title },
+                    onPlay = { tab = "Плеер"; selected = null })
+                tab == "Плеер" -> PlayerPage { tab = "Главная" }
                 else -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f)) {
                         when (tab) {
-                            "Главная" -> HomeScreen { selected = it }
-                            "Каталог", "Поиск" -> CatalogScreen(query, { query = it }) { selected = it }
-                            "Избранное" -> FavoritesScreen(films.filter { it.title in favorites }) { selected = it }
-                            "Загрузки" -> SimpleScreen("Загрузки", "Здесь появятся сохранённые видео после подключения сервера.")
-                            else -> ProfileScreen()
-                        }
-                    }
-                    NavigationBar(containerColor = Color(0xFF101018)) {
-                        listOf(
-                            "Главная" to Icons.Default.Home,
-                            "Каталог" to Icons.Default.GridView,
-                            "Избранное" to Icons.Default.FavoriteBorder,
-                            "Загрузки" to Icons.Default.Download,
-                            "Профиль" to Icons.Default.Person
-                        ).forEach { (name, icon) ->
-                            NavigationBarItem(
-                                selected = tab == name,
-                                onClick = { tab = name; selected = null },
-                                icon = { Icon(icon, contentDescription = name) },
-                                label = { Text(name, fontSize = 10.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Purple, selectedTextColor = Purple,
-                                    indicatorColor = Color(0xFF25183A),
-                                    unselectedIconColor = Muted, unselectedTextColor = Muted
-                                )
+                            "Главная" -> HomePage(
+                                onMovie = { selected = it },
+                                onCatalog = { tab = "Каталог" },
+                                onSearch = { tab = "Каталог" },
+                                onProfile = { tab = "Профиль" }
                             )
+                            "Каталог" -> CatalogPage(query, { query = it }) { selected = it }
+                            "Избранное" -> FavoritesPage(movies.filter { it.title in favorites }) { selected = it }
+                            "Загрузки" -> EmptyPage("Загрузки", "Здесь появятся фильмы, сохранённые для просмотра офлайн.", Icons.Default.Download)
+                            else -> ProfilePage()
                         }
                     }
+                    BottomBar(tab) { tab = it; selected = null }
                 }
             }
         }
@@ -111,108 +91,130 @@ private fun FilmixApp() {
 }
 
 @Composable
-private fun Header(title: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, color = White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-        Icon(Icons.Default.Cast, contentDescription = "Трансляция", tint = White)
-    }
-}
-
-@Composable
-private fun HomeScreen(onFilm: (Film) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-        item { Header("Filmix") }
+private fun HomePage(onMovie: (Movie) -> Unit, onCatalog: () -> Unit, onSearch: () -> Unit, onProfile: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
-            Column(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                    .background(Panel, RoundedCornerShape(22.dp)).padding(18.dp)
-            ) {
-                Text("ПРЕМЬЕРА", color = Purple, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Text("Дюна: Часть вторая", color = White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                Text("Большая история начинается здесь", color = Muted)
-                Spacer(Modifier.height(14.dp))
-                Button(onClick = { onFilm(films[1]) }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
-                    Text(" Смотреть")
-                }
-            }
-        }
-        item { SectionTitle("Популярное") }
-        item { FilmRow(films.take(4), onFilm) }
-        item { SectionTitle("Новинки") }
-        item { FilmRow(films.drop(2), onFilm) }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = White, fontSize = 21.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 18.dp, top = 22.dp, bottom = 10.dp))
-}
-
-@Composable
-private fun FilmRow(items: List<Film>, onFilm: (Film) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(items) { film -> FilmCard(film, onFilm) }
-    }
-}
-
-@Composable
-private fun FilmCard(film: Film, onFilm: (Film) -> Unit) {
-    Column(Modifier.width(126.dp).clickable { onFilm(film) }) {
-        Box(
-            Modifier.fillMaxWidth().height(166.dp).background(
-                Brush.verticalGradient(listOf(Color(0xFF3B285B), Color(0xFF171722))),
-                RoundedCornerShape(14.dp)
-            ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(film.emoji, fontSize = 48.sp)
-            Text("HD", color = White, fontSize = 10.sp,
-                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)
-                    .background(Purple, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
-        }
-        Text(film.title, color = White, fontWeight = FontWeight.SemiBold, maxLines = 2,
-            modifier = Modifier.padding(top = 7.dp))
-        Text("${film.year} · ${film.genre}", color = Muted, fontSize = 11.sp)
-    }
-}
-
-@Composable
-private fun CatalogScreen(query: String, onQuery: (String) -> Unit, onFilm: (Film) -> Unit) {
-    val filtered = films.filter {
-        it.title.contains(query, ignoreCase = true) || it.genre.contains(query, ignoreCase = true)
-    }
-    Column {
-        Header("Каталог")
-        OutlinedTextField(
-            value = query, onValueChange = onQuery,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("Поиск фильмов и сериалов…", color = Muted) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Purple, unfocusedBorderColor = Panel
-            )
-        )
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(filtered) { film ->
-                Row(
-                    Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp))
-                        .clickable { onFilm(film) }.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(film.emoji, fontSize = 34.sp)
-                    Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                        Text(film.title, color = White, fontWeight = FontWeight.Bold)
-                        Text("${film.year} · ${film.genre}", color = Muted, fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("film", color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                        Text("ix", color = Accent, fontSize = 30.sp, fontWeight = FontWeight.Black)
                     }
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted)
+                    Text("ТВОЯ ВСЕЛЕННАЯ КИНО", color = TextSub, fontSize = 9.sp, letterSpacing = 2.sp)
+                }
+                RoundButton(Icons.Default.Search, "Поиск", onSearch)
+                Spacer(Modifier.width(10.dp))
+                RoundButton(Icons.Default.NotificationsNone, "Уведомления") {}
+                Spacer(Modifier.width(10.dp))
+                RoundButton(Icons.Default.PersonOutline, "Профиль", onProfile)
+            }
+        }
+        item { FeaturedBanner { onMovie(movies[0]) } }
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                QuickTile("Фильмы", Icons.Default.Movie, Modifier.weight(1f), onCatalog)
+                QuickTile("Сериалы", Icons.Default.LiveTv, Modifier.weight(1f), onCatalog)
+                QuickTile("ТВ", Icons.Default.Tv, Modifier.weight(1f), onCatalog)
+                QuickTile("Подборки", Icons.Default.AutoAwesome, Modifier.weight(1f), onCatalog)
+            }
+        }
+        item { SectionHeading("Выбор редакции", "Смотреть все", onCatalog) }
+        item { MovieRail(movies.take(4), onMovie) }
+        item { SectionHeading("Популярное сейчас", "Весь каталог", onCatalog) }
+        item { MovieRail(movies.drop(4), onMovie) }
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp).clip(RoundedCornerShape(18.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF25143D), Color(0xFF171522)))).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Accent, modifier = Modifier.size(30.dp))
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text("Не знаешь, что посмотреть?", color = TextMain, fontWeight = FontWeight.Bold)
+                    Text("Подбери кино под настроение", color = TextSub, fontSize = 12.sp)
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSub)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(42.dp).clip(CircleShape).background(CardBg).clickable { onClick() }, contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = label, tint = TextMain, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun FeaturedBanner(onPlay: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(250.dp).clip(RoundedCornerShape(25.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF271044), Color(0xFF63346F), Color(0xFFCB714C), Color(0xFF171C32))))) {
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xEE080711), Color(0x99201035), Color.Transparent))))
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 15.dp).size(174.dp).clip(CircleShape)
+            .background(Brush.radialGradient(listOf(Color(0xFFFFC16C), Color(0xFFB43C9E), Color.Transparent))))
+        Text("✦", color = Color(0xFFFFD18B), fontSize = 94.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 48.dp))
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 22.dp, end = 118.dp)) {
+            Text("ПОДБОРКА НЕДЕЛИ", color = Color.White, fontSize = 9.sp, letterSpacing = 1.5.sp,
+                modifier = Modifier.clip(RoundedCornerShape(30.dp)).background(Accent.copy(alpha = 0.8f)).padding(horizontal = 11.dp, vertical = 6.dp))
+            Spacer(Modifier.height(13.dp))
+            Text("За гранью\nреальности", color = Color.White, fontSize = 29.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(8.dp))
+            Text("Истории, которые\nневозможно забыть", color = Color(0xFFE7DFF1), fontSize = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(15.dp))
+            Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(30.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(5.dp))
+                Text("Смотреть", fontWeight = FontWeight.Bold)
+            }
+        }
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(4) { i -> Box(Modifier.width(if (i == 0) 22.dp else 7.dp).height(6.dp).clip(CircleShape).background(if (i == 0) Accent else Color.White.copy(alpha = 0.4f))) }
+        }
+    }
+}
+
+@Composable
+private fun QuickTile(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.height(82.dp).clip(RoundedCornerShape(17.dp)).background(CardBg).clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, contentDescription = title, tint = Accent, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.height(7.dp))
+        Text(title, color = TextMain, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 19.dp, end = 18.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(4.dp).height(24.dp).clip(CircleShape).background(Accent))
+        Text(title, color = TextMain, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+        Text(action, color = TextSub, fontSize = 11.sp, modifier = Modifier.clickable { onClick() })
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSub, modifier = Modifier.size(16.dp))
+    }
+}
+
+@Composable
+private fun MovieRail(list: List<Movie>, onMovie: (Movie) -> Unit) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(list) { movie -> MoviePoster(movie, onMovie) }
+    }
+}
+
+@Composable
+private fun MoviePoster(movie: Movie, onMovie: (Movie) -> Unit) {
+    Column(Modifier.width(137.dp).clickable { onMovie(movie) }) {
+        Box(Modifier.fillMaxWidth().height(184.dp).clip(RoundedCornerShape(15.dp)).background(Brush.verticalGradient(movie.colors))) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD080810)))))
+            Text(movie.symbol, fontSize = 58.sp, modifier = Modifier.align(Alignment.Center))
+            Text("HD", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xAA171421)).padding(horizontal = 6.dp, vertical = 4.dp))
+            Column(Modifier.align(Alignment.BottomStart).padding(9.dp)) {
+                Text(movie.title, color = Color.White, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(5.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("★ " + movie.rating, color = Color(0xFFFFC94A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(movie.year, color = Color(0xFFD0CAD8), fontSize = 10.sp)
                 }
             }
         }
@@ -220,79 +222,139 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, onFilm: (Fil
 }
 
 @Composable
-private fun FilmDetails(
-    film: Film, favorite: Boolean, onFavorite: () -> Unit,
-    onBack: () -> Unit, onPlay: () -> Unit
-) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Text("‹  Назад", color = Muted, modifier = Modifier.clickable { onBack() }.padding(bottom = 20.dp))
-        Box(Modifier.fillMaxWidth().height(220.dp).background(Panel, RoundedCornerShape(22.dp)),
-            contentAlignment = Alignment.Center) { Text(film.emoji, fontSize = 82.sp) }
-        Spacer(Modifier.height(18.dp))
-        Text(film.title, color = White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("${film.year} · ${film.genre} · 16+", color = Muted)
-        Spacer(Modifier.height(18.dp))
-        Button(onClick = onPlay, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null); Text("  Смотреть")
+private fun BottomBar(current: String, onSelect: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF101019)).padding(horizontal = 5.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        NavItem("Главная", Icons.Default.Home, current == "Главная") { onSelect("Главная") }
+        NavItem("Каталог", Icons.Default.GridView, current == "Каталог") { onSelect("Каталог") }
+        Box(Modifier.size(49.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFB16AFF), Color(0xFF7628E8))))
+            .clickable { onSelect("Плеер") }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.PlayArrow, contentDescription = "Плеер", tint = Color.White, modifier = Modifier.size(29.dp))
         }
-        OutlinedButton(onClick = onFavorite, modifier = Modifier.fillMaxWidth()) {
+        NavItem("Загрузки", Icons.Default.Download, current == "Загрузки") { onSelect("Загрузки") }
+        NavItem("Избранное", Icons.Default.FavoriteBorder, current == "Избранное") { onSelect("Избранное") }
+    }
+}
+
+@Composable
+private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, active: Boolean, onClick: () -> Unit) {
+    Column(Modifier.width(67.dp).clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(vertical = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = label, tint = if (active) Accent else TextSub, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(3.dp))
+        Text(label, color = if (active) Accent else TextSub, fontSize = 9.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun CatalogPage(query: String, onQuery: (String) -> Unit, onMovie: (Movie) -> Unit) {
+    val filtered = movies.filter { it.title.contains(query, true) || it.genre.contains(query, true) }
+    Column(Modifier.fillMaxSize()) {
+        Text("Каталог", color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
+        OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            placeholder = { Text("Название фильма или жанр…", color = TextSub) }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Accent, unfocusedBorderColor = CardBg))
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(filtered) { movie ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(CardBg).clickable { onMovie(movie) }.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(58.dp).clip(RoundedCornerShape(11.dp)).background(Brush.verticalGradient(movie.colors)), contentAlignment = Alignment.Center) { Text(movie.symbol, fontSize = 27.sp) }
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(movie.title, color = TextMain, fontWeight = FontWeight.Bold)
+                        Text(movie.year + " · " + movie.genre + " · ★ " + movie.rating, color = TextSub, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSub)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MovieDetails(movie: Movie, favorite: Boolean, onBack: () -> Unit, onFavorite: () -> Unit, onPlay: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("‹  Назад", color = TextSub, modifier = Modifier.clickable { onBack() }.padding(bottom = 17.dp))
+        Box(Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(movie.colors)), contentAlignment = Alignment.Center) {
+            Text(movie.symbol, fontSize = 88.sp)
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(movie.title, color = TextMain, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+        Text(movie.year + " · " + movie.genre + " · ★ " + movie.rating + " · HD", color = TextSub)
+        Spacer(Modifier.height(18.dp))
+        Button(onClick = onPlay, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(15.dp)) {
+            Icon(Icons.Default.PlayArrow, contentDescription = null)
+            Text("  Смотреть")
+        }
+        OutlinedButton(onClick = onFavorite, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
             Icon(if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, contentDescription = null)
             Text(if (favorite) "  В избранном" else "  В избранное")
         }
-        Text("О фильме", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
-        Text(film.description, color = Muted, fontSize = 15.sp)
+        Text("О фильме", color = TextMain, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 7.dp))
+        Text(movie.info, color = TextSub, fontSize = 14.sp, lineHeight = 21.sp)
     }
 }
 
 @Composable
-private fun FavoritesScreen(items: List<Film>, onFilm: (Film) -> Unit) {
-    Column {
-        Header("Избранное")
-        if (items.isEmpty()) Text("Здесь появятся сохранённые фильмы.", color = Muted,
-            modifier = Modifier.padding(20.dp))
-        else FilmRow(items, onFilm)
-    }
-}
-
-@Composable
-private fun SimpleScreen(title: String, message: String) {
-    Column {
-        Header(title)
-        Text(message, color = Muted, modifier = Modifier.padding(20.dp))
-    }
-}
-
-@Composable
-private fun ProfileScreen() {
-    Column {
-        Header("Профиль")
-        Text("👤   Гость", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(20.dp))
-        listOf("Войти или зарегистрироваться", "Настройки приложения", "Качество видео",
-            "Язык озвучки", "Субтитры", "Уведомления", "О приложении").forEach { label ->
-            Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, color = White)
-                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted)
+private fun FavoritesPage(list: List<Movie>, onMovie: (Movie) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Text("Избранное", color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(20.dp))
+        if (list.isEmpty()) Text("Добавляй фильмы в избранное, чтобы не потерять их.", color = TextSub, modifier = Modifier.padding(20.dp))
+        else LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(list) { movie ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(CardBg).clickable { onMovie(movie) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(62.dp).clip(RoundedCornerShape(11.dp)).background(Brush.verticalGradient(movie.colors)), contentAlignment = Alignment.Center) { Text(movie.symbol, fontSize = 29.sp) }
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(movie.title, color = TextMain, fontWeight = FontWeight.Bold)
+                        Text(movie.year + " · " + movie.genre, color = TextSub, fontSize = 11.sp)
+                    }
+                }
             }
-            HorizontalDivider(color = Panel)
         }
     }
 }
 
 @Composable
-private fun PlayerScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("‹  Назад", color = Muted, modifier = Modifier.align(Alignment.Start).clickable { onBack() })
-        Spacer(Modifier.height(70.dp))
-        Text("▶", color = Purple, fontSize = 64.sp)
-        Text("Демонстрационный плеер", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("Реальный видеопоток подключим на следующем этапе.",
-            color = Muted, modifier = Modifier.padding(top = 12.dp))
-        Spacer(Modifier.height(25.dp))
-        Text("Качество: 1080p   ·   Субтитры: выкл.", color = Muted)
+private fun EmptyPage(title: String, message: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(52.dp))
+        Spacer(Modifier.height(14.dp))
+        Text(title, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(message, color = TextSub, modifier = Modifier.padding(22.dp))
+    }
+}
+
+@Composable
+private fun ProfilePage() {
+    Column(Modifier.fillMaxSize()) {
+        Text("Профиль", color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(20.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp).clip(RoundedCornerShape(19.dp)).background(CardBg).padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF302044)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Person, contentDescription = null, tint = Accent, modifier = Modifier.size(30.dp))
+            }
+            Column(Modifier.padding(start = 13.dp)) {
+                Text("Гость", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Твоя личная киноколлекция", color = TextSub, fontSize = 11.sp)
+            }
+        }
+        listOf("Настройки приложения", "Качество видео", "Язык озвучки", "Субтитры", "Уведомления", "О приложении").forEach { label ->
+            Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 22.dp, vertical = 17.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(label, color = TextMain)
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSub)
+            }
+            HorizontalDivider(color = CardBg)
+        }
+    }
+}
+
+@Composable
+private fun PlayerPage(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("‹  Назад", color = TextSub, modifier = Modifier.align(Alignment.Start).clickable { onBack() })
+        Spacer(Modifier.height(50.dp))
+        Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFF25123F), Color(0xFF10101A)))), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.PlayCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(76.dp))
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("Твой кинотеатр", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("Для воспроизведения подключи легальный источник видео.", color = TextSub, modifier = Modifier.padding(top = 9.dp))
     }
 }
