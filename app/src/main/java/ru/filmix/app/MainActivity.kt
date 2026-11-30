@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 
 private val Bg = Color(0xFF080810)
 private val CardBg = Color(0xFF151522)
-private val Accent = Color(0xFF9B5CFF)
+private val Accent = Color(0xFFD7B66D)
 private val TextMain = Color(0xFFF7F4FC)
 private val TextSub = Color(0xFFA6A1B3)
 
@@ -97,10 +97,10 @@ private fun HomePage(onMovie: (Movie) -> Unit, onCatalog: () -> Unit, onSearch: 
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("film", color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Black)
-                        Text("ix", color = Accent, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                        Text("FILM", color = TextMain, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                        Text(" HOUSE", color = Accent, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                     }
-                    Text("ТВОЯ ВСЕЛЕННАЯ КИНО", color = TextSub, fontSize = 9.sp, letterSpacing = 2.sp)
+                    Text("YOUR CINEMA. YOUR WORLD.", color = TextSub, fontSize = 9.sp, letterSpacing = 2.sp)
                 }
                 RoundButton(Icons.Default.Search, "Поиск", onSearch)
                 Spacer(Modifier.width(10.dp))
@@ -124,7 +124,7 @@ private fun HomePage(onMovie: (Movie) -> Unit, onCatalog: () -> Unit, onSearch: 
         item { MovieRail(movies.drop(4), onMovie) }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp).clip(RoundedCornerShape(18.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF25143D), Color(0xFF171522)))).padding(16.dp),
+                .background(Brush.horizontalGradient(listOf(Color(0xFF332819), Color(0xFF171512)))).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Accent, modifier = Modifier.size(30.dp))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -147,18 +147,18 @@ private fun RoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 private fun FeaturedBanner(onPlay: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(250.dp).clip(RoundedCornerShape(25.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF271044), Color(0xFF63346F), Color(0xFFCB714C), Color(0xFF171C32))))) {
+        .background(Brush.linearGradient(listOf(Color(0xFF30271A), Color(0xFF6D5430), Color(0xFFB88C4B), Color(0xFF171512))))) {
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xEE080711), Color(0x99201035), Color.Transparent))))
         Box(Modifier.align(Alignment.CenterEnd).padding(end = 15.dp).size(174.dp).clip(CircleShape)
             .background(Brush.radialGradient(listOf(Color(0xFFFFC16C), Color(0xFFB43C9E), Color.Transparent))))
         Text("✦", color = Color(0xFFFFD18B), fontSize = 94.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 48.dp))
         Column(Modifier.align(Alignment.CenterStart).padding(start = 22.dp, end = 118.dp)) {
-            Text("ПОДБОРКА НЕДЕЛИ", color = Color.White, fontSize = 9.sp, letterSpacing = 1.5.sp,
+            Text("FILM HOUSE • CINEMA", color = Color.White, fontSize = 9.sp, letterSpacing = 1.5.sp,
                 modifier = Modifier.clip(RoundedCornerShape(30.dp)).background(Accent.copy(alpha = 0.8f)).padding(horizontal = 11.dp, vertical = 6.dp))
             Spacer(Modifier.height(13.dp))
             Text("За гранью\nреальности", color = Color.White, fontSize = 29.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(8.dp))
-            Text("Истории, которые\nневозможно забыть", color = Color(0xFFE7DFF1), fontSize = 12.sp, lineHeight = 17.sp)
+            Text("Кино без границ\nи без рекламы", color = Color(0xFFE7DFF1), fontSize = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(15.dp))
             Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(30.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
@@ -227,7 +227,7 @@ private fun BottomBar(current: String, onSelect: (String) -> Unit) {
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         NavItem("Главная", Icons.Default.Home, current == "Главная") { onSelect("Главная") }
         NavItem("Каталог", Icons.Default.GridView, current == "Каталог") { onSelect("Каталог") }
-        Box(Modifier.size(49.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFB16AFF), Color(0xFF7628E8))))
+        Box(Modifier.size(49.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFE4C17A), Color(0xFF98713B))))
             .clickable { onSelect("Плеер") }, contentAlignment = Alignment.Center) {
             Icon(Icons.Default.PlayArrow, contentDescription = "Плеер", tint = Color.White, modifier = Modifier.size(29.dp))
         }
@@ -327,7 +327,7 @@ private fun ProfilePage() {
     Column(Modifier.fillMaxSize()) {
         Text("Профиль", color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(20.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp).clip(RoundedCornerShape(19.dp)).background(CardBg).padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF302044)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF3A3020)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Person, contentDescription = null, tint = Accent, modifier = Modifier.size(30.dp))
             }
             Column(Modifier.padding(start = 13.dp)) {
@@ -354,7 +354,7 @@ private fun PlayerPage(onBack: () -> Unit) {
             Icon(Icons.Default.PlayCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(76.dp))
         }
         Spacer(Modifier.height(20.dp))
-        Text("Твой кинотеатр", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("FILM HOUSE", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text("Для воспроизведения подключи легальный источник видео.", color = TextSub, modifier = Modifier.padding(top = 9.dp))
     }
 }
