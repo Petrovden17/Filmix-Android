@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Filmix"
+        android:label="FILM HOUSE"
         android:allowBackup="true">
         <activity
             android:name=".MainActivity"
