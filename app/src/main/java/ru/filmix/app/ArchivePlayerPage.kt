@@ -115,7 +115,7 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
     }
 
     Column(Modifier.fillMaxSize().background(Bg)) {
-        Row(
+        if (!fullscreen) Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -148,8 +148,9 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
                 }
             }
             player != null -> {
+                Box(Modifier.fillMaxWidth().weight(1f)) {
                 AndroidView(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     factory = { viewContext ->
                         PlayerView(viewContext).apply {
                             this.player = player
@@ -163,8 +164,17 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
                     },
                     update = { it.player = player }
                 )
+                if (fullscreen) {
+                    IconButton(
+                        onClick = { fullscreen = false },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    ) {
+                        Icon(Icons.Default.FullscreenExit, contentDescription = "Выйти из полного экрана", tint = Accent)
+                    }
+                }
+                }
 
-                Row(
+                if (!fullscreen) Row(
                     Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
