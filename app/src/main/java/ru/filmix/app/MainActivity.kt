@@ -57,12 +57,18 @@ class MainActivity : ComponentActivity() {
 private fun FilmixRoot() {
     var tab by remember { mutableStateOf("Главная") }
     var selected by remember { mutableStateOf<Movie?>(null) }
+    var archiveSelection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var query by remember { mutableStateOf("") }
     var favorites by remember { mutableStateOf(setOf<String>()) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = CardBg)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
             when {
+                archiveSelection != null -> ArchivePlayerPage(
+                    identifier = archiveSelection!!.first,
+                    title = archiveSelection!!.second,
+                    onBack = { archiveSelection = null }
+                )
                 selected != null -> MovieDetails(selected!!, selected!!.title in favorites,
                     onBack = { selected = null },
                     onFavorite = { favorites = if (selected!!.title in favorites) favorites - selected!!.title else favorites + selected!!.title },
@@ -77,7 +83,7 @@ private fun FilmixRoot() {
                                 onSearch = { tab = "Каталог" },
                                 onProfile = { tab = "Профиль" }
                             )
-                            "Каталог" -> CatalogPage(query, { query = it }) { selected = it }
+                            "Каталог" -> CatalogPage(query, { query = it }) { id, title -> archiveSelection = id to title }
                             "Избранное" -> FavoritesPage(movies.filter { it.title in favorites }) { selected = it }
                             "Загрузки" -> EmptyPage("Загрузки", "Здесь появятся фильмы, сохранённые для просмотра офлайн.", Icons.Default.Download)
                             else -> ProfilePage()
@@ -247,8 +253,8 @@ private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.Ima
 }
 
 @Composable
-private fun CatalogPage(query: String, onQuery: (String) -> Unit, onMovie: (Movie) -> Unit) {
-    ArchiveCatalogPage(query, onQuery)
+private fun CatalogPage(query: String, onQuery: (String) -> Unit, onArchivePlay: (String, String) -> Unit) {
+    ArchiveCatalogPage(query, onQuery, onArchivePlay)
 }
 
 @Composable
