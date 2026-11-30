@@ -81,7 +81,7 @@ internal fun ArchivePlayerPage(identifier: String, title: String, onBack: () -> 
     DisposableEffect(player, identifier) {
         onDispose {
             player?.let {
-                playbackPreferences.edit().putLong("position_$identifier", it.currentPosition).apply()
+                playbackPreferences.edit().putLong("position_$identifier", if (it.playbackState == Player.STATE_ENDED) 0L else it.currentPosition).apply()
                 it.release()
             }
         }
