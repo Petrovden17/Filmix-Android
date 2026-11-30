@@ -11,28 +11,34 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
+
       # Keep the same debug signing certificate between CI builds so updates can install over prior APKs.
       - name: Restore persistent debug signing key
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.android/debug.keystore
           key: film-house-debug-signing-v1
-      - name: Build debug APK
-        uses: gradle/gradle-build-action@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
-          arguments: assembleDebug
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: FILM-HOUSE-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
