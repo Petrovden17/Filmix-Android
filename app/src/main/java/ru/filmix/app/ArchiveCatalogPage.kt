@@ -1,7 +1,5 @@
 package ru.filmix.app
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,11 +67,10 @@ private object InternetArchiveCatalog {
 }
 
 @Composable
-internal fun ArchiveCatalogPage(query: String, onQuery: (String) -> Unit) {
+internal fun ArchiveCatalogPage(query: String, onQuery: (String) -> Unit, onPlay: (String, String) -> Unit) {
     var films by remember { mutableStateOf<List<ArchiveFilm>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
-    val context = LocalContext.current
 
     LaunchedEffect(query) {
         loading = true
@@ -114,7 +110,7 @@ internal fun ArchiveCatalogPage(query: String, onQuery: (String) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(films, key = { it.identifier }) { film ->
                     Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(14.dp)).clickable {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://archive.org/details/\${film.identifier}")))
+                        onPlay(film.identifier, film.title)
                     }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(film.title, color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
